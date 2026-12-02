@@ -183,15 +183,30 @@
       :else            {(:tag element) (xml->map  (:content element))})
     :else                 nil))
 
+(defn- xml-escape-text
+  "Escape the characters that would otherwise be read as markup in XML text content."
+  ^String [^String s]
+  (-> s
+      (.replace "&" "&amp;")
+      (.replace "<" "&lt;")
+      (.replace ">" "&gt;")))
+
+(defn- xml-escape-attr
+  "Escape an XML attribute value, which is always written inside double quotes."
+  ^String [v]
+  (-> (xml-escape-text (str v))
+      (.replace "\"" "&quot;")
+      (.replace "'" "&apos;")))
+
 (defn xml-write
   [e]
   (if (instance? String e)
-    (print e)
+    (print (xml-escape-text e))
     (do
       (print (str "<" (name (:tag e))))
       (when (:attrs e)
         (doseq [attr (:attrs e)]
-          (print (str " " (name (key attr)) "=\"" (val attr) "\""))))
+          (print (str " " (name (key attr)) "=\"" (xml-escape-attr (val attr)) "\""))))
       (if-not (empty? (:content e))
         (do
           (print ">")

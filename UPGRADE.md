@@ -1,5 +1,21 @@
 # Upgrade Notes
 
+## DEV
+
+### rest-xml request values are XML-escaped
+
+aws-api now escapes `&`, `<` and `>` in text, and additionally `"` and
+`'` in attribute values, when it serializes request bodies for rest-xml
+services (e.g. S3, Route53, CloudFront). Values that contain none of
+these characters are serialized exactly as before.
+
+If you were escaping values yourself to work around the previous
+behavior (e.g. passing `"a&amp;b"` to address the S3 key `a&b`), pass
+the raw value instead. Otherwise the escaped text is sent literally,
+and the request addresses a different value (`a&amp;b`).
+
+See [#320](https://github.com/cognitect-labs/aws-api/pull/320).
+
 ## 0.8.711 / 2024-12-03
 
 ### New Java-native HTTP client
