@@ -54,8 +54,8 @@ To use the s3 api, for example, add the following to deps.edn:
 
 ``` clojure
 {:deps {com.cognitect.aws/api       {:mvn/version "0.8.847"}
-        com.cognitect.aws/endpoints {:mvn/version "871.2.59.1"}
-        com.cognitect.aws/s3        {:mvn/version "871.2.55.11"}}}
+        com.cognitect.aws/endpoints {:mvn/version "871.2.61.1"}
+        com.cognitect.aws/s3        {:mvn/version "871.2.61.1"}}}
 ```
 
 See [latest releases](latest-releases.edn) for a listing of the latest releases of
