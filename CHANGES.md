@@ -1,5 +1,11 @@
 # aws-api
 
+## DEV
+
+* Escape text and attribute values in rest-xml request bodies [#320](https://github.com/cognitect-labs/aws-api/pull/320)
+  * Values containing `&` or `<` (e.g. S3 object keys) no longer produce malformed XML
+  * See [UPGRADE.md](UPGRADE.md) if you were escaping values yourself
+
 ## 0.8.847 / 2026-09-02
 
 * Accept any value that satisfies `inst?` in `timestamp` shapes [#314](https://github.com/cognitect-labs/aws-api/issues/314)

@@ -1,6 +1,7 @@
 (ns cognitect.aws.shape-test
   (:require [clojure.test :refer [deftest testing is]]
-            [cognitect.aws.shape :as shape]))
+            [cognitect.aws.shape :as shape]
+            [cognitect.aws.util :as util]))
 
 (deftest test-parse-date
   (testing "returns nil for nil"
@@ -38,6 +39,25 @@
          (shape/json-serialize {}
                                {:type "structure", :members {}, :document true}
                                {:this "is" :a "doc"}))))
+
+(deftest test-xml-serialize-escapes-request-data
+  (let [shapes {:String {:type "string"}
+                :Type   {:type "string" :xmlAttribute true :locationName "type"}
+                :Tags   {:type "map" :key {:shape "String"} :value {:shape "String"}}}
+        shape  {:type    "structure"
+                :members {:Key  {:shape "String"}
+                          :Type {:shape "Type"}
+                          :Tags {:shape "Tags"}}}]
+    (doseq [s ["a&b<c>d\"e'f" "x</Key></Object><Object><Key>y"]]
+      (testing (str "round-trips " (pr-str s) " without changing the document structure")
+        (let [parsed (util/xml-read (shape/xml-serialize shapes shape {:Key s :Type s :Tags {s s}} "Root"))]
+          (is (= {:type s} (:attrs parsed)))
+          (is (= [:Key :Tags] (map :tag (:content parsed))))
+          (is (= [s] (-> parsed :content first :content)))
+          (is (= [[:entry [:key :value]]]
+                 (map (juxt :tag #(map :tag (:content %))) (-> parsed :content second :content))))
+          (is (= [[s] [s]]
+                 (map :content (-> parsed :content second :content first :content)))))))))
 
 (deftest format-date-test
   (testing "java.util.Date values"
